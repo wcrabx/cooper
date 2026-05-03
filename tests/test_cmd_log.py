@@ -42,3 +42,40 @@ def test_log_no_history(cooper_root):
 def test_log_persona_not_found(cooper_root):
     result = runner.invoke(app, ["log", "myapp/Ghost"])
     assert result.exit_code == 1
+
+
+def test_log_app_all_personas(cooper_root):
+    """Log app-level shows history for all personas."""
+    paths = CooperPaths(cooper_root)
+    paths.app_dir("myapp").mkdir(parents=True)
+
+    # Setup two personas
+    paths.persona_dir("myapp", "SvcA").mkdir(parents=True)
+    paths.persona_dir("myapp", "SvcB").mkdir(parents=True)
+    repo = paths.config_git("myapp")
+    init_bare(repo)
+    write_file_to_branch(repo, "SvcA", "persona.props", b"env=prod\n", "SvcA config")
+    write_file_to_branch(repo, "SvcB", "persona.props", b"env=staging\n", "SvcB config")
+
+    result = runner.invoke(app, ["log", "myapp"])
+    assert result.exit_code == 0
+    assert "SvcA config" in result.output
+    assert "SvcB config" in result.output
+
+
+def test_log_app_no_personas(cooper_root):
+    """Log app with no personas shows helpful message."""
+    paths = CooperPaths(cooper_root)
+    paths.app_dir("myapp").mkdir(parents=True)
+    paths.config_git("myapp").mkdir(parents=True)
+    init_bare(paths.config_git("myapp"))
+
+    result = runner.invoke(app, ["log", "myapp"])
+    assert result.exit_code == 0
+    assert "no personas" in result.output.lower()
+
+
+def test_log_app_not_found(cooper_root):
+    result = runner.invoke(app, ["log", "nosuchapp"])
+    assert result.exit_code == 1
+    assert "not found" in result.output

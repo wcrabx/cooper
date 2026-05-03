@@ -10,9 +10,15 @@ from cooper.ui import console
 
 
 def log(
-    address: Annotated[str, typer.Argument()],
+    address: Annotated[str, typer.Argument(help="Persona address in form app/persona")],
 ) -> None:
-    """Show config commit history for a persona."""
+    """Show config commit history for a persona.
+
+    Lists all configuration changes (commits) for the given persona,
+    showing when each config was changed and by whom.
+
+    Example: cooper log myapp/prod
+    """
     try:
         root = get_cooper_root()
         paths = CooperPaths(root)

@@ -38,7 +38,7 @@ def _bake_persona(
 
 
 def activate(
-    address: Annotated[str, typer.Argument()],
+    target: Annotated[str, typer.Argument()],
     version: Annotated[Optional[str], typer.Option("--version", "-v")] = None,
     include_pinned: Annotated[bool, typer.Option("--include-pinned")] = False,
 ) -> None:
@@ -47,12 +47,12 @@ def activate(
         root = get_cooper_root()
         paths = CooperPaths(root)
 
-        if "/" in address:
+        if "/" in target:
             # Explicit form: app/persona
-            app, persona = address.split("/", 1)
+            app, persona = target.split("/", 1)
             persona_dir = paths.persona_dir(app, persona)
             if not persona_dir.exists():
-                raise CooperError(f"persona '{address}' not found")
+                raise CooperError(f"persona '{target}' not found")
 
             if version:
                 # Validate version exists before setting
@@ -86,9 +86,9 @@ def activate(
                 if available:
                     versions_str = ", ".join(available)
                     raise CooperError(
-                        f"no active version for {address}\n"
+                        f"no active version for {target}\n"
                         f"  available: {versions_str}\n"
-                        f"  set with: cooper activate {address} --version <version>"
+                        f"  set with: cooper activate {target} --version <version>"
                     )
                 else:
                     raise CooperError(
@@ -103,7 +103,7 @@ def activate(
         else:
             # Bare name: try fuzzy resolution first (persona), fall back to app-level
             try:
-                app, persona = resolve(address, root)
+                app, persona = resolve(target, root)
                 # Found a persona — treat as single persona activation
                 if version:
                     # Validate version exists before setting
@@ -151,7 +151,7 @@ def activate(
                 # If it's the "is an app" error, try app-level activation
                 if "is an app" not in str(e):
                     raise
-                app = address
+                app = target
 
             # App-level: activate all personas
             app_dir = paths.app_dir(app)

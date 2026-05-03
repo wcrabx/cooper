@@ -22,19 +22,19 @@ def _get_available_versions(paths: CooperPaths, app: str) -> list[str]:
 
 
 def explain(
-    address: Annotated[str, typer.Argument()],
+    target: Annotated[str, typer.Argument()],
 ) -> None:
     """Explain the current config state of an app or persona."""
     try:
         root = get_cooper_root()
         paths = CooperPaths(root)
 
-        if "/" in address:
+        if "/" in target:
             # Persona-level explanation
-            app, persona = address.split("/", 1)
+            app, persona = target.split("/", 1)
             persona_dir = paths.persona_dir(app, persona)
             if not persona_dir.exists():
-                raise CooperError(f"persona '{address}' not found")
+                raise CooperError(f"persona '{target}' not found")
 
             repo = paths.config_git(app)
             base_content = read_file_from_branch(repo, "main", "base.props") or ""
@@ -81,7 +81,7 @@ def explain(
 
         else:
             # App-level explanation
-            app = address
+            app = target
             app_dir = paths.app_dir(app)
             if not app_dir.exists():
                 raise CooperError(f"app '{app}' not found")

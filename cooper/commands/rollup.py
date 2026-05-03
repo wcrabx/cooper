@@ -12,7 +12,7 @@ from cooper.ui import console
 
 
 def rollup(
-    address: Annotated[str, typer.Argument()],
+    target: Annotated[str, typer.Argument()],
     output: Annotated[Optional[Path], typer.Option("--output", "-o")] = None,
 ) -> None:
     """Package an app persona into a portable tarball."""
@@ -20,7 +20,7 @@ def rollup(
         root = get_cooper_root()
         paths = CooperPaths(root)
 
-        app, persona = resolve(address, root)
+        app, persona = resolve(target, root)
         version = get_active_version(root, app, persona)
 
         if output is None:

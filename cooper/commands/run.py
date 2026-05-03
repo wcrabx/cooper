@@ -11,14 +11,14 @@ from cooper.ui import console
 
 def run(
     ctx: typer.Context,
-    address: Annotated[str, typer.Argument()],
+    target: Annotated[str, typer.Argument()],
 ) -> None:
     """Run an app persona, forwarding extra args to the binary."""
     try:
         root = get_cooper_root()
         paths = CooperPaths(root)
 
-        app, persona = resolve(address, root)
+        app, persona = resolve(target, root)
         version = get_active_version(root, app, persona)
         pkg_dir = paths.pkg_dir(app, version)
 

@@ -19,7 +19,7 @@ from cooper.ui import console
 
 
 def ship(
-    app_or_address: Annotated[str, typer.Argument()],
+    target: Annotated[str, typer.Argument()],
     version: Annotated[Optional[str], typer.Argument()] = None,
     config: Annotated[Optional[Path], typer.Option("--config", "-c")] = None,
 ) -> None:
@@ -28,9 +28,9 @@ def ship(
         root = get_cooper_root()
         paths = CooperPaths(root)
 
-        if "/" in app_or_address:
+        if "/" in target:
             # Persona config update
-            app, persona = app_or_address.split("/", 1)
+            app, persona = target.split("/", 1)
             repo = paths.config_git(app)
             if not repo.exists():
                 raise CooperError(
@@ -70,7 +70,7 @@ def ship(
 
         elif version is not None:
             # Ship code (and optionally update base config)
-            app_name = app_or_address
+            app_name = target
 
             # Scaffold if needed — track if we created it so we can roll back
             app_dir = paths.app_dir(app_name)
@@ -115,7 +115,7 @@ def ship(
 
         elif config is not None:
             # Update base config only (no version)
-            app_name = app_or_address
+            app_name = target
             repo = paths.config_git(app_name)
             if not repo.exists():
                 raise CooperError(

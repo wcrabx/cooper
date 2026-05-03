@@ -10,27 +10,27 @@ from cooper.ui import console
 
 
 def diff(
-    address1: Annotated[str, typer.Argument()],
-    address2: Annotated[str, typer.Argument()],
+    target1: Annotated[str, typer.Argument()],
+    target2: Annotated[str, typer.Argument()],
 ) -> None:
     """Show differences between two persona configs."""
     try:
         root = get_cooper_root()
         paths = CooperPaths(root)
 
-        app1, persona1 = resolve(address1, root)
-        app2, persona2 = resolve(address2, root)
+        app1, persona1 = resolve(target1, root)
+        app2, persona2 = resolve(target2, root)
 
         props_path1 = paths.app_properties(app1, persona1)
         props_path2 = paths.app_properties(app2, persona2)
 
         if not props_path1.exists():
             raise CooperError(
-                f"app.properties not found for {address1} — run `cooper activate` first"
+                f"app.properties not found for {target1} — run `cooper activate` first"
             )
         if not props_path2.exists():
             raise CooperError(
-                f"app.properties not found for {address2} — run `cooper activate` first"
+                f"app.properties not found for {target2} — run `cooper activate` first"
             )
 
         keys1 = parse_properties(props_path1.read_text())
@@ -55,18 +55,18 @@ def diff(
             else:
                 identical_count += 1
 
-        # Section 1: only in address1
+        # Section 1: only in target1
         if only_in_1:
-            t = Table(title=f"Only in {address1}", show_header=True)
+            t = Table(title=f"Only in {target1}", show_header=True)
             t.add_column("Key")
             t.add_column("Value")
             for k, v in only_in_1:
                 t.add_row(f"[yellow]{k}[/yellow]", v)
             console.print(t)
 
-        # Section 2: only in address2
+        # Section 2: only in target2
         if only_in_2:
-            t = Table(title=f"Only in {address2}", show_header=True)
+            t = Table(title=f"Only in {target2}", show_header=True)
             t.add_column("Key")
             t.add_column("Value")
             for k, v in only_in_2:
@@ -77,8 +77,8 @@ def diff(
         if different:
             t = Table(title="Different values", show_header=True)
             t.add_column("Key")
-            t.add_column(address1)
-            t.add_column(address2)
+            t.add_column(target1)
+            t.add_column(target2)
             for k, v1, v2 in different:
                 t.add_row(f"[yellow]{k}[/yellow]", v1, v2)
             console.print(t)

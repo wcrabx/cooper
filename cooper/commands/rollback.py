@@ -28,7 +28,7 @@ def _bake_persona(paths: CooperPaths, app: str, persona: str, version: str) -> N
 
 
 def rollback(
-    address: Annotated[str, typer.Argument()],
+    target: Annotated[str, typer.Argument()],
     axis: Annotated[str, typer.Argument()],
 ) -> None:
     """Roll back code version or config for a persona."""
@@ -39,7 +39,7 @@ def rollback(
     try:
         root = get_cooper_root()
         paths = CooperPaths(root)
-        app, persona = resolve(address, root)
+        app, persona = resolve(target, root)
 
         if axis == "code":
             packages_dir = paths.packages_dir(app)

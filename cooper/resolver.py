@@ -62,11 +62,26 @@ def resolve(address: str, root: Path) -> tuple[str, str]:
                 f"    cooper activate {address}/<persona-name> --version <version>\n"
                 f"    cooper run {address}/<persona-name>"
             )
-        raise CooperError(
-            f"persona '{address}' not found anywhere\n"
-            f"  use explicit form: cooper run <app>/{address}\n"
-            f"  or create one: cooper onboard <app> {address}"
-        )
+        # List what was searched
+        available_apps = []
+        if apps_dir.exists():
+            available_apps = sorted(
+                p.name for p in apps_dir.iterdir() if p.is_dir()
+            )
+        if available_apps:
+            apps_str = ", ".join(available_apps)
+            msg = (
+                f"persona '{address}' not found — searched apps: {apps_str}\n"
+                f"  use explicit form: cooper run <app>/{address}\n"
+                f"  or create: cooper onboard <app> {address}"
+            )
+        else:
+            msg = (
+                f"persona '{address}' not found — no apps shipped yet\n"
+                f"  first: cooper ship <app> <version>\n"
+                f"  then: cooper onboard <app> {address}"
+            )
+        raise CooperError(msg)
 
     # Ambiguous
     apps = sorted(m.parent.parent.name for m in matches)

@@ -22,8 +22,15 @@ def ship(
     target: Annotated[str, typer.Argument()],
     version: Annotated[Optional[str], typer.Argument()] = None,
     config: Annotated[Optional[Path], typer.Option("--config", "-c")] = None,
+    python: Annotated[Optional[str], typer.Option("--python", "-p", help="Python version (e.g., 3.10, 3.11, 3.12)")] = None,
 ) -> None:
-    """Ship a new version of an app or update persona config."""
+    """Ship a new version of an app or update persona config.
+
+    Optionally specify a Python version with --python if the app requires
+    a specific version. Examples:
+      cooper ship myapp 1.0.0 --python 3.11
+      cooper ship myapp 1.0.0 --python 3.12 --config base.props
+    """
     try:
         root = get_cooper_root()
         paths = CooperPaths(root)
@@ -97,9 +104,11 @@ def ship(
 
             console.print(f"[dim]  installing {app_name}=={version} via uv pip install[/dim]")
             console.print(f"[dim]  destination: {paths.pkg_dir(app_name, version)}[/dim]")
+            if python:
+                console.print(f"[dim]  python version: {python}[/dim]")
             try:
                 with console.status(f"Installing {app_name}=={version}..."):
-                    ship_package(root, app_name, version)
+                    ship_package(root, app_name, version, python)
             except CooperError as exc:
                 console.print(f"[red]✗[/red] ship failed for {app_name}=={version}")
                 console.print(f"[dim]  because: {exc}[/dim]")

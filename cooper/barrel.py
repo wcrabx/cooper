@@ -52,10 +52,14 @@ def make_writable(path: Path) -> None:
     subprocess.run(["chmod", "-R", "u+w", str(path)], check=True)
 
 
-def ship_package(root: Path, app_name: str, version: str) -> None:
+def ship_package(root: Path, app_name: str, version: str, python: str | None = None) -> None:
     """
     Install app_name==version into packages/{version}/.venv using uv pip install.
     Makes the package directory immutable after install.
+
+    Args:
+        python: Optional Python version (e.g., "3.11", "3.12").
+                If specified, uv will create a venv with that version.
     """
     paths = CooperPaths(root)
     pkg_dir = paths.pkg_dir(app_name, version)
@@ -68,8 +72,11 @@ def ship_package(root: Path, app_name: str, version: str) -> None:
     venv_dir = pkg_dir / ".venv"
 
     # Create the venv
+    venv_cmd = ["uv", "venv", str(venv_dir)]
+    if python:
+        venv_cmd.extend(["--python", python])
     result = subprocess.run(
-        ["uv", "venv", str(venv_dir)],
+        venv_cmd,
         capture_output=True,
     )
     if result.returncode != 0:
@@ -79,8 +86,9 @@ def ship_package(root: Path, app_name: str, version: str) -> None:
         )
 
     # Install the package into the venv
+    pip_cmd = ["uv", "pip", "install", "-p", str(venv_dir), f"{app_name}=={version}"]
     result = subprocess.run(
-        ["uv", "pip", "install", "-p", str(venv_dir), f"{app_name}=={version}"],
+        pip_cmd,
         capture_output=True,
     )
     if result.returncode != 0:

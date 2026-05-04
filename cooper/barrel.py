@@ -115,6 +115,15 @@ def ship_package(root: Path, app_name: str, version: str, python: str | None = N
         family = detect_run_family(pkg_dir)
         run_family_file.write_text(family)
 
+    # Extract and store Python version from venv
+    pyvenv_cfg = venv_dir / "pyvenv.cfg"
+    if pyvenv_cfg.exists():
+        for line in pyvenv_cfg.read_text().splitlines():
+            if line.startswith("version_info = "):
+                python_version = line.split("=", 1)[1].strip()
+                (pkg_dir / ".python-version").write_text(python_version)
+                break
+
     make_immutable(pkg_dir)
 
 

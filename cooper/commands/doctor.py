@@ -170,6 +170,22 @@ def doctor(
                                     f"{persona}: pkg {active_version} is read-only",
                                     f"chmod -R a-w {pkg_dir}",
                                 )
+
+                            # Check 4b: Python version
+                            python_version_file = pkg_dir / ".python-version"
+                            if python_version_file.exists():
+                                python_version = python_version_file.read_text().strip()
+                                table.add_row(
+                                    "[green]✓[/green]",
+                                    f"{persona}: Python {python_version}",
+                                    "",
+                                )
+                            else:
+                                table.add_row(
+                                    "[dim]–[/dim]",
+                                    f"{persona}: Python version not recorded",
+                                    "",
+                                )
                     else:
                         table.add_row(
                             "[yellow]⚠[/yellow]",

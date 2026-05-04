@@ -94,6 +94,7 @@ def explain(
             table.add_column("Active Version")
             table.add_column("Source")
             table.add_column("Valid")
+            table.add_column("Python")
             table.add_column("app.properties")
             table.add_column("Last Baked")
 
@@ -119,11 +120,16 @@ def explain(
                         active_version = "none"
                         version_source = "[dim]–[/dim]"
 
-                    # Validate version exists
+                    # Validate version exists and get Python version
+                    python_version = "[dim]–[/dim]"
                     if active_version != "none":
                         pkg_dir = paths.pkg_dir(app, active_version)
                         if pkg_dir.exists():
                             valid = "[green]✓[/green]"
+                            # Extract Python version
+                            python_version_file = pkg_dir / ".python-version"
+                            if python_version_file.exists():
+                                python_version = python_version_file.read_text().strip()
                         else:
                             valid = f"[red]✗ missing[/red]"
                             if available:
@@ -148,6 +154,7 @@ def explain(
                         active_version,
                         version_source,
                         valid,
+                        python_version,
                         props_exists,
                         last_baked,
                     )
